@@ -1,14 +1,21 @@
 package ru.nto.team
 
+import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.RestControllerAdvice
 
-// TODO: implement domain errors and validation errors. This only makes unfinished routes usable.
-class ApiException(val status: Int, message: String) : RuntimeException(message)
+class ApiException(val status: HttpStatus, val error: String) : RuntimeException(error)
+
+class ValidationException(val errors: Map<String, String>) : RuntimeException("Validation failed")
 
 @RestControllerAdvice
 class ApiExceptionHandler {
     @ExceptionHandler(ApiException::class)
-    fun unfinished(error: ApiException): ResponseEntity<Map<String, String>> =
-        ResponseEntity.status(error.status).body(mapOf("error" to error.message!!))
+    fun api(e: ApiException): ResponseEntity<Any> =
+        ResponseEntity.status(e.status).body(mapOf("error" to e.error))
+
+    @ExceptionHandler(ValidationException::class)
+    fun validation(e: ValidationException): ResponseEntity<Any> =
+        ResponseEntity.badRequest().body(mapOf("errors" to e.errors))
 }
