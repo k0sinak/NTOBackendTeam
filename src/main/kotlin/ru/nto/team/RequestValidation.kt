@@ -2,9 +2,12 @@ package ru.nto.team
 
 import org.springframework.http.HttpStatus
 import java.time.LocalDateTime
+import java.time.chrono.IsoEra
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
 import java.time.format.DateTimeParseException
 import java.time.format.ResolverStyle
+import java.time.temporal.ChronoField
 
 data class CreateFields(
     val fullName: String,
@@ -22,8 +25,11 @@ object RequestValidation {
 
     private val CODE = Regex("[A-Za-z0-9]{4}")
     private val PHONE = Regex("\\+7[0-9]{10}")
-    private val DATE_TIME: DateTimeFormatter = DateTimeFormatter
-        .ofPattern("uuuu-MM-dd'T'HH:mm:ss")
+    private val DATE_TIME: DateTimeFormatter = DateTimeFormatterBuilder()
+        .appendValue(ChronoField.YEAR_OF_ERA, 4)
+        .appendPattern("-MM-dd'T'HH:mm:ss")
+        .parseDefaulting(ChronoField.ERA, IsoEra.CE.value.toLong())
+        .toFormatter()
         .withResolverStyle(ResolverStyle.STRICT)
 
     fun isValidCode(code: String): Boolean = CODE.matches(code)
